@@ -195,6 +195,13 @@
     });
   }
 
+  function onPointerOrMouseDown(event) {
+    if (!shouldIntercept(event)) return;
+    // Prevent Base UI Menu.Trigger from opening the menu prematurely on press,
+    // so dragging off the button cancels cleanly and normal click runs our handler.
+    event.stopPropagation();
+  }
+
   function onClick(event) {
     if (shouldBypass(event)) {
       clearHiddenMarkers();
@@ -211,5 +218,7 @@
     ensureStyle();
   }
 
+  window.addEventListener('pointerdown', onPointerOrMouseDown, true);
+  window.addEventListener('mousedown', onPointerOrMouseDown, true);
   window.addEventListener('click', onClick, true);
 })();
