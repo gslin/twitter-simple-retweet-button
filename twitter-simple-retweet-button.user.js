@@ -161,6 +161,12 @@
     document.documentElement?.setAttribute(PENDING_ATTR, '1');
 
     const tryComplete = () => {
+      // Stop if a non-menu modal (e.g. sign-in dialog when logged out) appeared.
+      if (document.querySelector('[role="dialog"]:not([role="menu"])')) {
+        cleanupActiveTask();
+        return true;
+      }
+
       const match = findRepostMenuItem(button);
       if (!match) return false;
 
