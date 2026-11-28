@@ -14,6 +14,9 @@
 (() => {
   'use strict';
 
+  const STYLE_ID = 'x-direct-retweet-style';
+  const PENDING_ATTR = 'data-direct-retweet-pending';
+  const HIDDEN_ATTR = 'data-direct-retweet-hidden';
   const MENU_WAIT_TIMEOUT_MS = 1000;
 
   const RETWEET_BUTTON_SELECTOR = [
@@ -22,7 +25,32 @@
     '[data-testid="unretweet"]',
   ].join(', ');
 
+  const HIDING_CSS = `
+    html[${PENDING_ATTR}] [data-base-ui-portal]:has([role="menu"]),
+    html[${PENDING_ATTR}] [data-base-ui-portal]:has([role="menu"]) *,
+    html[${PENDING_ATTR}] [role="menu"][data-slot="xds-menu-content"],
+    html[${PENDING_ATTR}] [data-testid="Dropdown"],
+    html[${PENDING_ATTR}] #layers [role="menu"],
+    [${HIDDEN_ATTR}],
+    [${HIDDEN_ATTR}] * {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transition: none !important;
+      animation: none !important;
+    }
+  `;
+
   let activeTask = null;
+
+  function ensureStyle() {
+    if (document.getElementById(STYLE_ID)) return;
+    const parent = document.head || document.documentElement;
+    if (!parent) return;
+    const style = document.createElement('style');
+    style.id = STYLE_ID;
+    style.textContent = HIDING_CSS;
+    parent.appendChild(style);
+  }
 
   function getRetweetButton(target) {
     const el = target instanceof Element ? target : target?.parentElement;
@@ -75,16 +103,26 @@
     if (!activeTask) return;
     activeTask.observer.disconnect();
     clearTimeout(activeTask.timer);
+    document.documentElement?.removeAttribute(PENDING_ATTR);
     activeTask = null;
+  }
+
+  function hideMenuPortalUntilUnmounted(menu) {
+    const container =
+      menu.closest('[data-base-ui-portal], [data-testid="Dropdown"]') || menu;
+    container.setAttribute(HIDDEN_ATTR, '1');
   }
 
   function startDirectRetweet(button) {
     cleanupActiveTask();
+    ensureStyle();
+    document.documentElement?.setAttribute(PENDING_ATTR, '1');
 
     const tryComplete = () => {
       const match = findRepostMenuItem(button);
       if (!match) return false;
 
+      hideMenuPortalUntilUnmounted(match.menu);
       cleanupActiveTask();
       match.item.click();
       return true;
@@ -119,6 +157,12 @@
     const button = getRetweetButton(event.target);
     if (!button) return;
     startDirectRetweet(button);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', ensureStyle, { once: true });
+  } else {
+    ensureStyle();
   }
 
   window.addEventListener('click', onClick, true);
