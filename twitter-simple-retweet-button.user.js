@@ -25,6 +25,11 @@
     '[data-testid="unretweet"]',
   ].join(', ');
 
+  const OPEN_MENU_SELECTOR = [
+    '[role="menu"][data-open]:not([data-closed])',
+    '[data-testid="Dropdown"]',
+  ].join(', ');
+
   const HIDING_CSS = `
     html[${PENDING_ATTR}] [data-base-ui-portal]:has([role="menu"]),
     html[${PENDING_ATTR}] [data-base-ui-portal]:has([role="menu"]) *,
@@ -55,6 +60,37 @@
   function getRetweetButton(target) {
     const el = target instanceof Element ? target : target?.parentElement;
     return el ? el.closest(RETWEET_BUTTON_SELECTOR) : null;
+  }
+
+  function isButtonDisabled(button) {
+    return (
+      button.disabled ||
+      button.getAttribute('aria-disabled') === 'true' ||
+      button.hasAttribute('data-disabled')
+    );
+  }
+
+  function shouldBypass(event) {
+    if (event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) {
+      return true;
+    }
+    return typeof event.button === 'number' && event.button !== 0;
+  }
+
+  function hasOpenMenu(button) {
+    if (button.getAttribute('aria-expanded') === 'true') {
+      return true;
+    }
+    return Boolean(document.querySelector(OPEN_MENU_SELECTOR));
+  }
+
+  function shouldIntercept(event) {
+    if (shouldBypass(event)) return null;
+    const button = getRetweetButton(event.target);
+    if (!button || isButtonDisabled(button) || hasOpenMenu(button)) {
+      return null;
+    }
+    return button;
   }
 
   function findLegacyConfirmItem() {
@@ -113,6 +149,12 @@
     container.setAttribute(HIDDEN_ATTR, '1');
   }
 
+  function clearHiddenMarkers() {
+    for (const el of document.querySelectorAll(`[${HIDDEN_ATTR}]`)) {
+      el.removeAttribute(HIDDEN_ATTR);
+    }
+  }
+
   function startDirectRetweet(button) {
     cleanupActiveTask();
     ensureStyle();
@@ -154,7 +196,11 @@
   }
 
   function onClick(event) {
-    const button = getRetweetButton(event.target);
+    if (shouldBypass(event)) {
+      clearHiddenMarkers();
+      return;
+    }
+    const button = shouldIntercept(event);
     if (!button) return;
     startDirectRetweet(button);
   }
