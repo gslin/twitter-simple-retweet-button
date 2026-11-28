@@ -155,7 +155,7 @@
     }
   }
 
-  function startDirectRetweet(button) {
+  function startDirectRetweet(button, isKeyboardClick) {
     cleanupActiveTask();
     ensureStyle();
     document.documentElement?.setAttribute(PENDING_ATTR, '1');
@@ -173,6 +173,16 @@
       hideMenuPortalUntilUnmounted(match.menu);
       cleanupActiveTask();
       match.item.click();
+
+      const active = document.activeElement;
+      if (isKeyboardClick) {
+        if (button.isConnected) {
+          button.focus({ preventScroll: true });
+        }
+      } else if (active instanceof HTMLElement && match.menu.contains(active)) {
+        active.blur();
+      }
+
       return true;
     };
 
@@ -215,7 +225,7 @@
     }
     const button = shouldIntercept(event);
     if (!button) return;
-    startDirectRetweet(button);
+    startDirectRetweet(button, event.detail === 0);
   }
 
   if (document.readyState === 'loading') {
