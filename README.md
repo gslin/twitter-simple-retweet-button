@@ -16,6 +16,7 @@ A lightweight userscript ([`twitter-simple-retweet-button.user.js`](./twitter-si
 
 1. Install a userscript manager extension in your browser, such as [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/).
 2. Install [`twitter-simple-retweet-button.user.js`](./twitter-simple-retweet-button.user.js):
+   - Install directly from [Greasy Fork](https://greasyfork.org/scripts/607961-x-com-direct-retweet); or
    - If browsing this repository on a Git host, open the **Raw** view of `twitter-simple-retweet-button.user.js` so your userscript manager prompts to install it; or
    - Create a new script in your userscript manager and paste the contents of [`twitter-simple-retweet-button.user.js`](./twitter-simple-retweet-button.user.js).
 3. Reload any open `https://x.com/*` or `https://twitter.com/*` tabs.
