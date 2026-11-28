@@ -16,13 +16,23 @@
 
   const MENU_WAIT_TIMEOUT_MS = 1000;
 
-  const RETWEET_BUTTON_SELECTOR = '[data-engagement-action="retweet"] button';
+  const RETWEET_BUTTON_SELECTOR = [
+    '[data-engagement-action="retweet"] button',
+    '[data-testid="retweet"]',
+    '[data-testid="unretweet"]',
+  ].join(', ');
 
   let activeTask = null;
 
   function getRetweetButton(target) {
     const el = target instanceof Element ? target : target?.parentElement;
     return el ? el.closest(RETWEET_BUTTON_SELECTOR) : null;
+  }
+
+  function findLegacyConfirmItem() {
+    return document.querySelector(
+      '[data-testid="retweetConfirm"], [data-testid="unretweetConfirm"]'
+    );
   }
 
   function findXdsMenu(button) {
@@ -36,6 +46,14 @@
   }
 
   function findRepostMenuItem(button) {
+    const legacyItem = findLegacyConfirmItem();
+    if (legacyItem) {
+      return {
+        menu: legacyItem.closest('[role="menu"], [data-testid="Dropdown"]') || legacyItem,
+        item: legacyItem,
+      };
+    }
+
     const menu = findXdsMenu(button);
     if (!menu) return null;
 
